@@ -47,4 +47,12 @@
     <string name="notification_channel_description">یادآوری مهلت‌های پرداخت</string>
     <string name="reminder_title">مهلت جریمه نزدیک است</string>
     <string name="reminder_body">پرداخت جریمه %1$s را فراموش نکنید</string>
+    <string name="ad_label">تبلیغات</string>
+    <string name="privacy_options">گزینه‌های حریم خصوصی (تبلیغات)</string>
+    <string name="notification_permission_rationale">برای دریافت یادآوری مهلت‌ها، اعلان‌ها را مجاز کنید.</string>
+    <string name="acquisto_non_disponibile">خرید در حال حاضر در دسترس نیست. بعداً دوباره تلاش کنید.</string>
+    <string name="acquisto_completato">خرید انجام شد. سپاسگزاریم!</string>
+    <string name="acquisti_ripristinati">خریدها بازیابی شدند.</string>
+    <string name="privacy_policy">سیاست حفظ حریم خصوصی</string>
+    <string name="versione">نسخه %1$s</string>
 </resources>

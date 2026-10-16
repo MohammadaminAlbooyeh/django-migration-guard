@@ -1,0 +1,44 @@
+name: Android Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode keystore
+        run: echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+
+      - name: Build release bundle
+        run: |
+          VERSION_CODE=${{ github.run_number }}
+          VERSION_NAME=${GITHUB_REF_NAME#v}
+          ./gradlew bundleRelease lintRelease --no-daemon \
+            -PVERSION_CODE=$VERSION_CODE -PVERSION_NAME=$VERSION_NAME \
+            -PADMOB_APP_ID="$ADMOB_APP_ID" -PADMOB_BANNER_UNIT_ID="$ADMOB_BANNER_UNIT_ID"
+        env:
+          KEYSTORE_FILE: release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_UNIT_ID: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/bundle/release/app-release.aab

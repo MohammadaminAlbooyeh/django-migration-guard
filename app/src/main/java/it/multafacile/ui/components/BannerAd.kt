@@ -1,25 +1,32 @@
 package it.multafacile.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import it.multafacile.ads.AdManager
 
-/**
- * Placeholder banner slot. Replace with an AdMob AdView once the Mobile Ads SDK is added.
- */
+/** Adaptive AdMob banner. Only composed when [visible] is true (consent given, not Pro). */
 @Composable
 fun BannerAd(visible: Boolean, modifier: Modifier = Modifier) {
     if (!visible) return
-    Box(
-        modifier = modifier.fillMaxWidth().height(50.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Ad", style = MaterialTheme.typography.bodyLarge)
-    }
+    val context = LocalContext.current
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    AndroidView(
+        modifier = modifier.fillMaxWidth().navigationBarsPadding(),
+        factory = {
+            AdView(context).apply {
+                setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
+                adUnitId = AdManager.BANNER_AD_UNIT_ID
+                loadAd(AdRequest.Builder().build())
+            }
+        },
+        onRelease = { it.destroy() }
+    )
 }

@@ -47,4 +47,12 @@
     <string name="notification_channel_description">Reminders for payment deadlines</string>
     <string name="reminder_title">Fine deadline approaching</string>
     <string name="reminder_body">Remember to pay the fine of %1$s</string>
+    <string name="ad_label">Advertisement</string>
+    <string name="privacy_options">Privacy options (ads)</string>
+    <string name="notification_permission_rationale">Allow notifications to receive deadline reminders.</string>
+    <string name="acquisto_non_disponibile">Purchase not available right now. Please try again later.</string>
+    <string name="acquisto_completato">Purchase complete. Thank you!</string>
+    <string name="acquisti_ripristinati">Purchases restored.</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="versione">Version %1$s</string>
 </resources>
