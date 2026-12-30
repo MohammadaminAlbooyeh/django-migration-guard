@@ -1,0 +1,10 @@
+name: 'django-migration-guard'
+description: 'Catch dangerous Django migrations'
+inputs:
+  settings:
+    required: true
+runs:
+  using: 'composite'
+  steps:
+    - run: django-migration-guard check --base ${{ github.event.pull_request.base.sha }} --settings ${{ inputs.settings }}
+      shell: bash

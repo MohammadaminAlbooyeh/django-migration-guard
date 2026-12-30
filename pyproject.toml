@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-migration-guard"
+version = "0.1.0"
+description = "Catch dangerous Django migrations in the pull request."
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.django-migration-guard]
+ignore_rules = []
+exclude_apps = []
+fail_on = "error"
