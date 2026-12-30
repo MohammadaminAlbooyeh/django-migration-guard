@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-migration-guard"
+version = "0.1.0"
+description = "Catch dangerous Django migrations in pull requests before they reach production."
+requires-python = ">=3.10"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "MohammadaminAlbooyeh"}]
+dependencies = [
+    "Django>=4.2",
+]
+
+[project.scripts]
+django-migration-guard = "django_migration_guard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/django_migration_guard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-q"]
+
+[tool.django-migration-guard]
+ignore_rules = []
+exclude_apps = []
+fail_on = "error"
+
+[tool.mypy]
+ignore_missing_imports = true

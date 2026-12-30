@@ -1,0 +1,30 @@
+name: 'django-migration-guard'
+description: 'Check pull requests for dangerous Django migrations'
+author: 'MohammadaminAlbooyeh'
+branding:
+  icon: 'shield'
+  color: 'gray-dark'
+inputs:
+  settings:
+    description: 'Django settings module (e.g. mysite.settings)'
+    required: true
+  base:
+    description: 'Base branch to diff against'
+    required: false
+    default: 'origin/main'
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+      shell: bash
+    - name: Install package
+      run: pip install -e .
+      shell: bash
+    - name: Run migration-guard
+      run: django-migration-guard check --base ${{ inputs.base }} --settings ${{ inputs.settings }}
+      shell: bash
