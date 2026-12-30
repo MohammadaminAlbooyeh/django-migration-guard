@@ -8,16 +8,20 @@ on:
 jobs:
   lint-and-tests:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {python: '3.10', django: '4.2'}
+          - {python: '3.12', django: '5.2'}
+          - {python: '3.12', django: '6.0'}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: pip install -e ".[dev]"
-        shell: bash
-      - run: pip install pytest pytest-django ruff mypy
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]" "django~=${{ matrix.django }}.0"
         shell: bash
       - run: ruff check src tests
         shell: bash
@@ -27,5 +31,3 @@ jobs:
         shell: bash
       - run: pytest
         shell: bash
-        env:
-          DJANGO_SETTINGS_MODULE: tests.sample_project.settings

@@ -1,8 +1,10 @@
+"""Rule registry."""
+
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
-from .base import Rule
+from .base import Context, Rule
 from .columns import DMG004AlterFieldTypeChange, DMG005NotNullWithoutDefault
 from .constraints import DMG006AddConstraint
 from .data import DMG007DataMigrationWithoutReverse
@@ -19,17 +21,11 @@ ALL_RULES: list[type[Rule]] = [
     DMG007DataMigrationWithoutReverse,
 ]
 
-RULES_BY_ID = {rule.id: rule for rule in ALL_RULES}
+ALL_RULE_IDS = frozenset(rule.id for rule in ALL_RULES)
 
-ALL_RULE_IDS = sorted(RULES_BY_ID)
+__all__ = ["ALL_RULES", "ALL_RULE_IDS", "Context", "Rule", "get_rules"]
 
 
-def get_rules(
-    rule_ids: Iterable[str] | None = None, ignore_ids: Iterable[str] = ()
-) -> list[Rule]:
+def get_rules(ignore_ids: Iterable[str] = ()) -> list[Rule]:
     ignore = set(ignore_ids)
-    if rule_ids:
-        selected = [RULES_BY_ID[rid] for rid in rule_ids if rid in RULES_BY_ID]
-    else:
-        selected = list(ALL_RULES)
-    return [rule() for rule in selected if rule.id not in ignore]
+    return [rule() for rule in ALL_RULES if rule.id not in ignore]

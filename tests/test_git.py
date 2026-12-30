@@ -1,33 +1,29 @@
 from __future__ import annotations
 
-import subprocess
+import pytest
 
-import django_migration_guard.git as git
-
-
-def test_changed_migrations_parses(monkeypatch):
-    output = (
-        "myapp/migrations/0004_add_field.py\n"
-        "otherapp/migrations/0001_initial.py\n"
-        "myapp/migrations/__init__.py\n"
-        "README.md\n"
-        "docs/something.md\n"
-    )
-    monkeypatch.setattr(subprocess, "check_output", lambda *a, **k: output)
-    result = git.changed_migrations("origin/main")
-    assert ("myapp", "0004_add_field") in result
-    assert ("otherapp", "0001_initial") in result
-    assert ("myapp", "__init__") not in result
+from django_migration_guard.git import GitError, changed_files
 
 
-def test_changed_migrations_empty(monkeypatch):
-    monkeypatch.setattr(subprocess, "check_output", lambda *a, **k: "")
-    assert git.changed_migrations("origin/main") == []
+def test_added_and_modified_but_not_deleted(repo, monkeypatch):
+    (repo.root / "gone.py").write_text("x = 1\n")
+    (repo.root / "kept.py").write_text("x = 1\n")
+    repo.git("checkout", "-q", "main")
+    repo.commit("files")
+    repo.git("checkout", "-q", "-B", "feature")
+    (repo.root / "gone.py").unlink()
+    (repo.root / "kept.py").write_text("x = 2\n")
+    (repo.root / "new file é.py").write_text("")
+    (repo.root / "notes.md").write_text("")
+    repo.commit("changes")
+
+    # Paths are found from any directory inside the repository.
+    monkeypatch.chdir(repo.app)
+    names = sorted(path.name for path in changed_files("main"))
+    assert names == ["kept.py", "new file é.py"]
 
 
-def test_changed_migrations_on_error(monkeypatch):
-    def boom(*a, **k):
-        raise subprocess.CalledProcessError(128, "git")
-
-    monkeypatch.setattr(subprocess, "check_output", boom)
-    assert git.changed_migrations("origin/main") == []
+def test_unknown_base_raises(repo, monkeypatch):
+    monkeypatch.chdir(repo.root)
+    with pytest.raises(GitError):
+        changed_files("nope")

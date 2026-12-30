@@ -1,43 +1,52 @@
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
-from django.db.migrations.operations.fields import RemoveField
-from django.db.migrations.operations.models import DeleteModel, RenameField, RenameModel
+from django.db.migrations.operations import (
+    DeleteModel,
+    RemoveField,
+    RenameField,
+    RenameModel,
+)
 
-from django_migration_guard.models import Severity
-from django_migration_guard.rules.base import Rule, RuleMatch
+from django_migration_guard.models import Finding
+from django_migration_guard.rules.base import Context, Rule
 
 
 class DMG002DestructiveChange(Rule):
     id = "DMG002"
-    severity = Severity.ERROR
     safer_approach = "Stop using it in code first, drop it in a later release"
 
-    def check(self, operation, migration: str) -> Iterable[RuleMatch]:
-        if isinstance(operation, (RemoveField, DeleteModel)):
-            yield RuleMatch(
-                rule_id=self.id,
-                severity=self.severity,
-                message=f"{operation.__class__.__name__} removes a column/model still possibly in use.",
-                safer_approach=self.safer_approach,
-                migration=migration,
-                operation=operation.__class__.__name__,
-            )
+    def check(self, operation, context: Context) -> Iterable[Finding]:
+        if isinstance(operation, RemoveField):
+            what = f"field {operation.model_name}.{operation.name}"
+        elif isinstance(operation, DeleteModel):
+            what = f"model {operation.name}"
+        else:
+            return
+        yield self.finding(
+            operation,
+            context,
+            f"Removing {what} breaks old code that still uses it, and loses data.",
+        )
 
 
 class DMG003Rename(Rule):
     id = "DMG003"
-    severity = Severity.ERROR
     safer_approach = "Add new, copy data, switch code, remove old"
 
-    def check(self, operation, migration: str) -> Iterable[RuleMatch]:
-        if isinstance(operation, (RenameField, RenameModel)):
-            yield RuleMatch(
-                rule_id=self.id,
-                severity=self.severity,
-                message=f"{operation.__class__.__name__} can break old code during a rolling deploy.",
-                safer_approach=self.safer_approach,
-                migration=migration,
-                operation=operation.__class__.__name__,
+    def check(self, operation, context: Context) -> Iterable[Finding]:
+        if isinstance(operation, RenameField):
+            what = (
+                f"field {operation.model_name}.{operation.old_name} "
+                f"to {operation.new_name}"
             )
+        elif isinstance(operation, RenameModel):
+            what = f"model {operation.old_name} to {operation.new_name}"
+        else:
+            return
+        yield self.finding(
+            operation,
+            context,
+            f"Renaming {what} breaks old code during a rolling deploy.",
+        )

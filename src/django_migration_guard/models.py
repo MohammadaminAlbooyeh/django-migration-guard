@@ -17,4 +17,3 @@ class Finding:
     safer_approach: str
     migration: str
     operation: str
-    location: str | None = None

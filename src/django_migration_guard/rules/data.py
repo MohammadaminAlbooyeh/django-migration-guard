@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
-from django.db.migrations.operations.special import RunPython, RunSQL
+from django.db.migrations.operations import RunPython, RunSQL
 
-from django_migration_guard.models import Severity
-from django_migration_guard.rules.base import Rule, RuleMatch
+from django_migration_guard.models import Finding, Severity
+from django_migration_guard.rules.base import Context, Rule
 
 
 class DMG007DataMigrationWithoutReverse(Rule):
@@ -13,16 +13,19 @@ class DMG007DataMigrationWithoutReverse(Rule):
     severity = Severity.WARNING
     safer_approach = "Provide reverse code"
 
-    def check(self, operation, migration: str) -> Iterable[RuleMatch]:
-        if isinstance(operation, (RunPython, RunSQL)):
-            reverse_code = getattr(operation, "reverse_code", None)
-            reverse_sql = getattr(operation, "reverse_sql", None)
-            if not reverse_code and not reverse_sql:
-                yield RuleMatch(
-                    rule_id=self.id,
-                    severity=self.severity,
-                    message=f"{operation.__class__.__name__} has no reverse code; the migration cannot be rolled back.",
-                    safer_approach=self.safer_approach,
-                    migration=migration,
-                    operation=operation.__class__.__name__,
-                )
+    def check(self, operation, context: Context) -> Iterable[Finding]:
+        if isinstance(operation, RunPython):
+            reverse, hint = operation.reverse_code, "RunPython.noop"
+        elif isinstance(operation, RunSQL):
+            # An empty string (RunSQL.noop) is a valid reverse.
+            reverse, hint = operation.reverse_sql, "RunSQL.noop"
+        else:
+            return
+        if reverse is None:
+            yield self.finding(
+                operation,
+                context,
+                f"{type(operation).__name__} has no reverse, "
+                "so the migration cannot be rolled back.",
+                f"Provide reverse code, or {hint} if there is nothing to undo",
+            )
