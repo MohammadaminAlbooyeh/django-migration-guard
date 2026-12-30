@@ -1,39 +1,25 @@
-from django.db.migrations.operations.special import RunPython, RunSQL
-from django_migration_guard.models import Finding, Severity
+"""DMG007: data migrations that cannot be rolled back."""
+
+from django.db.migrations.operations import RunPython, RunSQL
+
+from django_migration_guard.models import Severity
 from django_migration_guard.rules.base import Rule
 
 
-class RunPythonRule(Rule):
+class IrreversibleRule(Rule):
     rule_id = "DMG007"
+    severity = Severity.WARNING
 
-    def check(self, migration, operation):
-        if isinstance(operation, RunPython):
-            reverse = getattr(operation, "reverse_code", None)
-            if reverse is None:
-                return Finding(
-                    rule_id=self.rule_id,
-                    message="RunPython without a reverse",
-                    severity=Severity.WARNING,
-                    migration=str(migration),
-                    operation=operation.__class__.__name__,
-                    safer="Provide reverse code",
-                )
-        return None
-
-
-class RunSQLRule(Rule):
-    rule_id = "DMG007"
-
-    def check(self, migration, operation):
-        if isinstance(operation, RunSQL):
-            reverse = getattr(operation, "reverse_sql", None)
-            if not reverse:
-                return Finding(
-                    rule_id=self.rule_id,
-                    message="RunSQL without a reverse",
-                    severity=Severity.WARNING,
-                    migration=str(migration),
-                    operation=operation.__class__.__name__,
-                    safer="Provide reverse code",
-                )
+    def check(self, operation, context):
+        if isinstance(operation, RunPython) and operation.reverse_code is None:
+            return self.finding(
+                "RunPython without a reverse",
+                "Pass reverse_code (RunPython.noop if there is nothing to undo)",
+            )
+        # RunSQL.noop is an empty string, so only None means "no reverse".
+        if isinstance(operation, RunSQL) and operation.reverse_sql is None:
+            return self.finding(
+                "RunSQL without a reverse",
+                "Pass reverse_sql (RunSQL.noop if there is nothing to undo)",
+            )
         return None

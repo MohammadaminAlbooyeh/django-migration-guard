@@ -14,7 +14,8 @@ class Finding:
     rule_id: str
     message: str
     severity: Severity
-    migration: str
-    operation: str
     safer: str
+    operation: str = ""
+    migration: str = ""  # "app_label.migration_name"
+    path: str = ""  # relative to the repository root
     line: int = 0
