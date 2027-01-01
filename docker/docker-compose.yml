@@ -1,0 +1,14 @@
+# Local demo. Listens on 127.0.0.1 only.
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file: ../.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - data:/app/data
+
+volumes:
+  data:
